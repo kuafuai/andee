@@ -373,7 +373,7 @@ object Assistant {
             // `[quiet]`: the answer is already a timeline row; only rest.
             onQuietFinal = { BallCaption.clear(); busy(false) },
             // The live card and the ball's caption; the folded 「做了 N 步」 row when it ends.
-            onStep = { WorkLog.on(it) },
+            onStep = { if (it is net.kuafuai.andee.brain.WorkStep.Start) net.kuafuai.andee.desktop.mac.DrivenApps.forget(); WorkLog.on(it) },
         )
         brain = b
         builtFor = cfg
@@ -597,9 +597,15 @@ object Assistant {
      */
     @Volatile var bringToFront: () -> Unit = {}
 
-    /** The setting-gated action run at the end of every turn; [bringToFront] must be set before it fires. */
+    /**
+     * The setting-gated action run at the end of every turn; [bringToFront] must be set before it fires.
+     * `on` after every turn; `im` only when this turn left a chat app in front ([DrivenApps]); anything else, never.
+     */
     private fun frontAfterTask() {
-        if (Settings.get("front_after_task") == "on") bringToFront()
+        when (Settings.get("front_after_task")) {
+            "on" -> { net.kuafuai.andee.desktop.mac.DrivenApps.forget(); bringToFront() }
+            "im" -> if (net.kuafuai.andee.desktop.mac.DrivenApps.chatLeftInFront()) bringToFront()
+        }
     }
 
     /** The brain as built, if it is; never builds one. For the heartbeat, which must not wake a brain nobody is using. */

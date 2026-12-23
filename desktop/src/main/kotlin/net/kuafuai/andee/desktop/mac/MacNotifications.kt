@@ -349,6 +349,18 @@ object MacNotifications {
             "This is not a permission problem — Full Disk Access will not change it. Tell the user plainly that reading " +
             "notifications does not work on this Mac yet, and do not send them to System Settings for it."
 
+    /** A chat app by bundle id, or by name when its bundle id is not one this build knows (Feishu ships several). */
+    fun isChatApp(bundle: String, name: String = ""): Boolean {
+        if (bundle.lowercase() in CHAT_APPS) return true
+        val n = name.lowercase()
+        return CHAT_NAMES.any { n.contains(it) }
+    }
+
+    private val CHAT_NAMES = listOf(
+        "wechat", "微信", "wecom", "企业微信", "feishu", "飞书", "lark", "dingtalk", "钉钉",
+        "telegram", "whatsapp", "slack", "discord", "teams",
+    )
+
     /** Apps a person writes to you from, by bundle id (lowercased). */
     private val CHAT_APPS = setOf(
         "com.tencent.xinwechat", "com.tencent.qq", "com.electron.lark", "com.bytedance.lark",

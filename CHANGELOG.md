@@ -29,6 +29,14 @@ hash into `versionName` at build time would close this hole; it is not implement
 
 ## [Unreleased]
 
+- **Mac: 干完回到前台 has a middle setting, 只即时.** `front_after_task` is now `off` / `im` / `on` (unset still
+  reads as off, and a saved `on` or `off` behaves as before). 「只即时」 brings Andee's window back only when
+  the turn itself left a chat app in front — WeChat, Lark / Feishu, QQ, DingTalk and the others the 消息提醒
+  「聊天类」 tier names — and leaves every other app where it is, so a turn that worked in a browser or the
+  Finder no longer pulls you out of it. Both halves are required: the chat app has to be one a click, a drag,
+  a keystroke or `launch_app` of **this** turn brought forward, and it has to still be in front when the turn
+  ends. A person who is in WeChat on their own while a background turn finishes is not disturbed.
+
 ## [0.17.0] - 2026-11-28
 
 **Thinking is a property of the work now, not of what triggered the turn — and the phone's voice input is

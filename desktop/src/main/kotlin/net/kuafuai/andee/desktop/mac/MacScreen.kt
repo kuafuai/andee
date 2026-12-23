@@ -54,22 +54,27 @@ class MacScreen(
         if (!Bridge.available) throw IllegalStateException("The Mac screen bridge did not load; screen tools cannot run here.")
         if (!Bridge.axTrusted()) throw IllegalStateException(PermissionHelp.ACCESSIBILITY)
         yieldScreen()
-        return when (method) {
-            "screen.ui_tree" -> uiTree(p.optBoolean("with_shot", false))
-            "screen.tap_id" -> tapId(req(p, "eid"), long = false)
-            "screen.long_press_id" -> tapId(req(p, "eid"), long = true)
-            "screen.tap_target" -> tapTarget(req(p, "target"), p.optBoolean("long", false))
-            "screen.tap" -> tapAim(p, long = false)
-            "screen.long_press" -> tapAim(p, long = true)
-            "screen.swipe" -> swipe(p)
-            "screen.drag" -> drag(p)
-            "screen.type" -> type(p.optString("text"))
-            "screen.submit_input" -> submit()
-            "screen.wait" -> waitFor(p.optDouble("seconds", 2.0))
-            "screen.screenshot" -> screenshot(grid = true)
-            "screen.look_region" -> lookRegion(p)
-            "screen.global" -> global(req(p, "action"))
-            else -> throw IllegalArgumentException("unknown method $method")
+        return try {
+            when (method) {
+                "screen.ui_tree" -> uiTree(p.optBoolean("with_shot", false))
+                "screen.tap_id" -> tapId(req(p, "eid"), long = false)
+                "screen.long_press_id" -> tapId(req(p, "eid"), long = true)
+                "screen.tap_target" -> tapTarget(req(p, "target"), p.optBoolean("long", false))
+                "screen.tap" -> tapAim(p, long = false)
+                "screen.long_press" -> tapAim(p, long = true)
+                "screen.swipe" -> swipe(p)
+                "screen.drag" -> drag(p)
+                "screen.type" -> type(p.optString("text"))
+                "screen.submit_input" -> submit()
+                "screen.wait" -> waitFor(p.optDouble("seconds", 2.0))
+                "screen.screenshot" -> screenshot(grid = true)
+                "screen.look_region" -> lookRegion(p)
+                "screen.global" -> global(req(p, "action"))
+                else -> throw IllegalArgumentException("unknown method $method")
+            }
+        } finally {
+            // 干完回到前台 = 只即时 asks which app a turn left in front; only a tool that can bring one forward counts.
+            if (method in ACTIVATING) DrivenApps.note()
         }
     }
 
@@ -707,6 +712,13 @@ class MacScreen(
         private const val SETTLE_MAX_MS = 1_200L
         /** Share of probe pixels that must change for a click to count as having done something. */
         private const val CHANGED_SHARE = 0.002
+
+        /** The tools that bring an app forward: a click or drag activates what it lands on, keys go to the app in front.
+         *  A swipe only scrolls what is under the start point, and a read never moved anything. */
+        val ACTIVATING = setOf(
+            "screen.tap_id", "screen.tap", "screen.tap_target", "screen.long_press_id", "screen.long_press",
+            "screen.drag", "screen.type", "screen.submit_input", "screen.global",
+        )
 
         val METHODS = setOf(
             "screen.ui_tree", "screen.tap_id", "screen.tap", "screen.tap_target", "screen.long_press_id", "screen.long_press",

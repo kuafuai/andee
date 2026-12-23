@@ -69,6 +69,7 @@ class MacDevice : DesktopBrainHost.ToolProvider {
         val ok = if (target.contains('.') && !target.contains(' ')) Bridge.open(target) || openA(target) else openA(target)
         if (!ok) throw IllegalArgumentException("No app called \"$target\" here. list_installed_apps shows what is installed.")
         Thread.sleep(800)
+        DrivenApps.note()
         return JSONObject().put("launched", target).put("front_app", Bridge.frontmost().optString("name"))
     }
 
