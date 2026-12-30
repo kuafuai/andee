@@ -769,6 +769,7 @@ object VoiceConfig {
 
         const val LANG_ZH = "zh"
         const val LANG_EN = "en"
+        const val LANG_UZ = "uz"
 
         /**
          * Which language the user-facing UI speaks. [LANG_ZH] or [LANG_EN].
@@ -790,19 +791,22 @@ object VoiceConfig {
 
         fun setMuted(context: Context, on: Boolean) = save(context, mapOf("mute" to if (on) "1" else "0"))
 
-        fun uiLanguage(context: Context): String {
+                fun uiLanguage(context: Context): String {
             val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString("lang", "").orEmpty().trim().lowercase()
             if (saved == LANG_EN) return LANG_EN
             if (saved == LANG_ZH) return LANG_ZH
+            if (saved == LANG_UZ) return LANG_UZ
             // The build's `DEFAULT_LANG` (local.properties) is the language of a
             // device nobody has picked for yet. It sits below the saved choice
-            // and above the system locale; anything but zh/en reads as unset.
+            // and above the system locale; anything but zh/en/uz reads as unset.
             when (BuildConfig.DEFAULT_LANG.trim().lowercase()) {
                 LANG_EN -> return LANG_EN
                 LANG_ZH -> return LANG_ZH
+                LANG_UZ -> return LANG_UZ
             }
-            return if (java.util.Locale.getDefault().language == "zh") LANG_ZH else LANG_EN
+            val sysLang = java.util.Locale.getDefault().language
+            return if (sysLang == "zh") LANG_ZH else if (sysLang == "uz") LANG_UZ else LANG_EN
         }
 
         /**
